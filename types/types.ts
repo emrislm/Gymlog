@@ -11,6 +11,7 @@ export interface Log {
 	user?: string | "";
 	weight?: string | null;
 	remarks?: string | "";
+	rating?: number | 0;
 }
 
 export interface BodyPart {

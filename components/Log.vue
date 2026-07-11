@@ -35,6 +35,10 @@
 					<span class="font-semibold mr-2">Opmerking</span>
 					<span class="truncate italic">{{ log.remarks ? log.remarks : "/" }}</span>
 				</div>
+				<div class="flex justify-between">
+					<span class="font-semibold mr-2">Rating</span>
+					<span>{{ log.rating }}/5</span>
+				</div>
 			</div>
 		</template>
 		<template #footer>
@@ -66,6 +70,7 @@
 
 	const showConfirmDeleteLog = ref(false);
 	let selectedLogId = ref<string | null>(null);
+	const emojis = ["😞", "😐", "🙂", "😀", "🤩"];
 
 	const handleDeleteLog = (logId: string) => {
 		selectedLogId.value = logId;
