@@ -53,7 +53,7 @@ export default defineNuxtConfig({
 			navigateFallback: "/",
 		},
 		devOptions: {
-			enabled: true, // Highly recommended to keep false to prevent hydration errors during dev mode
+			enabled: false, // Highly recommended to keep false to prevent hydration errors during dev mode
 			type: "module",
 		},
 	},
