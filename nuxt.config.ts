@@ -26,9 +26,17 @@ export default defineNuxtConfig({
 			name: "Gymlog",
 			short_name: "Gymlog",
 			description: "Track your workouts seamlessly",
-			theme_color: "#3B82F6", // Match this to your PrimeVue primary color
-			background_color: "#ffffff",
 			icons: [
+				{
+					src: "pwa-64x64.png",
+					sizes: "64x64",
+					type: "image/png",
+				},
+				{
+					src: "pwa-144x144.png",
+					sizes: "144x144",
+					type: "image/png",
+				},
 				{
 					src: "pwa-192x192.png",
 					sizes: "192x192",
@@ -45,7 +53,8 @@ export default defineNuxtConfig({
 			navigateFallback: "/",
 		},
 		devOptions: {
-			enabled: false, // Highly recommended to keep false to prevent hydration errors during dev mode
+			enabled: true, // Highly recommended to keep false to prevent hydration errors during dev mode
+			type: "module",
 		},
 	},
 });

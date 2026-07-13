@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<NuxtLayout>
-			<NuxtPwaManifest />
+			<VitePwaManifest />
 			<NuxtPage />
 		</NuxtLayout>
 	</div>
