@@ -4,7 +4,7 @@ import Material from "@primevue/themes/material";
 export default defineNuxtConfig({
 	compatibilityDate: "2024-11-01",
 	devtools: { enabled: true },
-	modules: ["@primevue/nuxt-module"],
+	modules: ["@primevue/nuxt-module", "@vite-pwa/nuxt"],
 	primevue: {
 		options: {
 			theme: {
@@ -20,5 +20,32 @@ export default defineNuxtConfig({
 			autoprefixer: {},
 		},
 	},
+	pwa: {
+		registerType: "autoUpdate",
+		manifest: {
+			name: "Gymlog",
+			short_name: "Gymlog",
+			description: "Track your workouts seamlessly",
+			theme_color: "#3B82F6", // Match this to your PrimeVue primary color
+			background_color: "#ffffff",
+			icons: [
+				{
+					src: "pwa-192x192.png",
+					sizes: "192x192",
+					type: "image/png",
+				},
+				{
+					src: "pwa-512x512.png",
+					sizes: "512x512",
+					type: "image/png",
+				},
+			],
+		},
+		workbox: {
+			navigateFallback: "/",
+		},
+		devOptions: {
+			enabled: false, // Highly recommended to keep false to prevent hydration errors during dev mode
+		},
+	},
 });
-
