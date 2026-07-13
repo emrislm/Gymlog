@@ -1,10 +1,10 @@
 <template>
-  <div>
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
-  </div>
+	<div>
+		<NuxtLayout>
+			<NuxtPwaManifest />
+			<NuxtPage />
+		</NuxtLayout>
+	</div>
 </template>
 
-<script setup>
-</script>
+<script setup></script>
