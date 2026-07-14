@@ -140,6 +140,19 @@ export const usePB = async () => {
 		}
 	};
 
+	const updateLog = async (logId: string, log: Partial<Log>) => {
+		try {
+			await pb.collection("logs").update(logId, log);
+			return { success: true };
+		} catch (error) {
+			console.error("Error updating log", error);
+			return {
+				success: false,
+				error: error instanceof Error ? error.message : "Kon log niet bijwerken",
+			};
+		}
+	};
+
 	const deleteLog = async (logId: string) => {
 		try {
 			await pb.collection("logs").delete(logId);
@@ -196,6 +209,7 @@ export const usePB = async () => {
 		getLogsOfCurrentWeek,
 		getLogsByDate,
 		addLog,
+		updateLog,
 		deleteLog,
 		getExercises,
 	};

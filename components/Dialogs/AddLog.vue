@@ -1,5 +1,5 @@
 <template>
-	<Dialog :visible="visible" @update:visible="$emit('update:visible', $event)" modal header="Voeg een log toe" :style="{ minwidth: '25rem', maxWidth: '100%' }">
+	<Dialog :visible="visible" @update:visible="$emit('update:visible', $event)" modal :header="isEdit ? 'Bewerk log' : 'Voeg een log toe'" :style="{ minwidth: '25rem', maxWidth: '100%' }">
 		<div class="flex flex-col gap-4 mb-4">
 			<div class="flex flex-col">
 				<Select v-model="selectedExerciseModel" :options="exercises" optionLabel="label" optionGroupLabel="label" optionGroupChildren="items" :invalid="!selectedExerciseModel" placeholder="Kies een oefening">
@@ -72,6 +72,7 @@
 		exercises: any[];
 		selectedExercise: any;
 		logObject: Log;
+		isEdit?: boolean;
 	}>();
 
 	const errors = ref({ exercise: "", weight: "", sets: "", reps: "" });
