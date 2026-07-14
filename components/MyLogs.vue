@@ -20,7 +20,7 @@
     <Button icon="pi pi-plus" @click="openNewLog" />
   </div>
   <div v-if="!isLoading" class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-    <Log :logs="filteredLogs" @edit-log="handleEditLog" />
+    <Log :logs="filteredLogs" @edit-log="handleEditLog" @delete-log="handleDeleteLog" />
   </div>
   <div v-else class="card flex justify-center">
     <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="8" fill="transparent" animationDuration=".5s" />
@@ -29,6 +29,8 @@
   <DialogsAddLog :visible="showLogDialog" @update:visible="handleDialogClose" :exercises="exercises"
     :selected-exercise="selectedExercise" @update:selected-exercise="selectedExercise = $event"
     :log-object="newLogObject" @update:log-object="newLogObject = $event" :is-edit="!!editLogId" @save="saveLog" />
+
+  <DialogsDelete :visible="showConfirmDeleteLog" @update:visible="showConfirmDeleteLog = $event" @confirmDeleteLog="confirmDeleteLog" />
 </template>
 
 <script setup lang="ts">
@@ -38,12 +40,14 @@ import { useEventBus } from '@/composables/useEventBus';
 import { isSameDay } from '@/types/helper';
 
 /* CONSTANTS */
-const { pb, getLogs, addLog, updateLog, getExercises } = await usePB();
+const { pb, getLogs, addLog, updateLog, deleteLog, getExercises } = await usePB();
 const { refreshStats } = useEventBus();
 const isLoading = ref(true);
 const logs = ref<any[]>([]);
 const showLogDialog = ref(false);
+const showConfirmDeleteLog = ref(false);
 const editLogId = ref<string | null>(null);
+const deleteLogId = ref<string | null>(null);
 
 const selectedExercise = ref<any>({});
 const exercises = ref<any[]>([]);
@@ -145,6 +149,22 @@ const handleEditLog = (log: any) => {
     user: log.user,
   };
   showLogDialog.value = true;
+};
+
+const handleDeleteLog = (logId: string) => {
+  deleteLogId.value = logId;
+  showConfirmDeleteLog.value = true;
+};
+
+const confirmDeleteLog = async () => {
+  if (!deleteLogId.value) return;
+
+  await deleteLog(deleteLogId.value);
+  await getUserLogs();
+  refreshStats();
+
+  showConfirmDeleteLog.value = false;
+  deleteLogId.value = null;
 };
 
 const saveLog = async () => {

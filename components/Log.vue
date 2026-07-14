@@ -42,7 +42,8 @@
 			</div>
 		</template>
 		<template #footer>
-			<div class="flex justify-end">
+			<div class="flex justify-between items-center">
+				<Button icon="pi pi-trash" severity="danger" rounded text size="small" aria-label="Verwijder log" @click.stop="emit('delete-log', log.id)" />
 				<span class="text-sm text-gray-500">{{ parseDateToTime(log.created) }}</span>
 			</div>
 		</template>
@@ -59,6 +60,7 @@
 
 	const emit = defineEmits<{
 		"edit-log": [log: any];
+		"delete-log": [logId: string];
 	}>();
 
 	const parseDateToTime = (dateString: string) => {
