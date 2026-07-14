@@ -17,18 +17,18 @@
 
       <Button icon="pi pi-sync" severity="contrast" rounded variant="outlined" @click="getUserLogs" />
     </div>
-    <Button icon="pi pi-plus" @click="showNewLog = true" />
+    <Button icon="pi pi-plus" @click="openNewLog" />
   </div>
   <div v-if="!isLoading" class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-    <Log :logs="filteredLogs" @refresh-logs="getUserLogs" />
+    <Log :logs="filteredLogs" @edit-log="handleEditLog" />
   </div>
   <div v-else class="card flex justify-center">
     <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="8" fill="transparent" animationDuration=".5s" />
   </div>
 
-  <DialogsAddLog :visible="showNewLog" @update:visible="showNewLog = $event" :exercises="exercises"
+  <DialogsAddLog :visible="showLogDialog" @update:visible="handleDialogClose" :exercises="exercises"
     :selected-exercise="selectedExercise" @update:selected-exercise="selectedExercise = $event"
-    :log-object="newLogObject" @update:log-object="newLogObject = $event" @save="saveLog" />
+    :log-object="newLogObject" @update:log-object="newLogObject = $event" :is-edit="!!editLogId" @save="saveLog" />
 </template>
 
 <script setup lang="ts">
@@ -38,11 +38,12 @@ import { useEventBus } from '@/composables/useEventBus';
 import { isSameDay } from '@/types/helper';
 
 /* CONSTANTS */
-const { pb, getLogs, addLog, getExercises } = await usePB();
+const { pb, getLogs, addLog, updateLog, getExercises } = await usePB();
 const { refreshStats } = useEventBus();
 const isLoading = ref(true);
 const logs = ref<any[]>([]);
-const showNewLog = ref(false);
+const showLogDialog = ref(false);
+const editLogId = ref<string | null>(null);
 
 const selectedExercise = ref<any>({});
 const exercises = ref<any[]>([]);
@@ -93,16 +94,8 @@ const getAllExercises = async () => {
   } else console.error(exercisesResult.error);
 };
 
-const saveLog = async () => {
-  newLogObject.value.exercise = selectedExercise.value.value;
-  newLogObject.value.user = pb.authStore.record?.id;
-  newLogObject.value.date = new Date().toISOString().toString();
-
-  await addLog(newLogObject.value);
-  await getUserLogs();
-  refreshStats();
-
-  showNewLog.value = false;
+const resetLogForm = () => {
+  editLogId.value = null;
   selectedExercise.value = {};
   newLogObject.value = {
     date: new Date().toISOString().toString(),
@@ -112,7 +105,70 @@ const saveLog = async () => {
     user: pb.authStore.record?.id || '',
     weight: null,
     remarks: '',
+    rating: 0,
   };
+};
+
+const openNewLog = () => {
+  resetLogForm();
+  showLogDialog.value = true;
+};
+
+const handleDialogClose = (visible: boolean) => {
+  showLogDialog.value = visible;
+  if (!visible) resetLogForm();
+};
+
+const findExerciseOption = (exerciseId: string) => {
+  for (const group of exercises.value) {
+    const found = group.items.find((item: { value: string }) => item.value === exerciseId);
+    if (found) return found;
+  }
+  return null;
+};
+
+const handleEditLog = (log: any) => {
+  const exerciseId = log.exercise || log.expand?.exercise?.id;
+  editLogId.value = log.id;
+  selectedExercise.value = findExerciseOption(exerciseId) ?? {
+    label: log.expand?.exercise?.name,
+    value: exerciseId,
+  };
+  newLogObject.value = {
+    weight: log.weight,
+    sets: log.sets,
+    reps: log.reps,
+    remarks: log.remarks || '',
+    rating: log.rating ?? 0,
+    date: log.date,
+    exercise: exerciseId,
+    user: log.user,
+  };
+  showLogDialog.value = true;
+};
+
+const saveLog = async () => {
+  newLogObject.value.exercise = selectedExercise.value.value;
+
+  if (editLogId.value) {
+    await updateLog(editLogId.value, {
+      exercise: newLogObject.value.exercise,
+      weight: newLogObject.value.weight,
+      sets: newLogObject.value.sets,
+      reps: newLogObject.value.reps,
+      remarks: newLogObject.value.remarks,
+      rating: newLogObject.value.rating,
+    });
+  } else {
+    newLogObject.value.user = pb.authStore.record?.id;
+    newLogObject.value.date = new Date().toISOString().toString();
+    await addLog(newLogObject.value);
+  }
+
+  await getUserLogs();
+  refreshStats();
+  showLogDialog.value = false;
+  resetLogForm();
 };
 
 const init = async () => {
