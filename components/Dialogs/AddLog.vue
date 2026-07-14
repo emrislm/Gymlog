@@ -41,12 +41,12 @@
 			<div class="flex flex-col">
 				<div class="grid grid-cols-2 items-center">
 					<span>Rating</span>
-					<Rating v-model="logModel.rating" :stars="5">
+					<Rating class="flex justify-between" v-model="logModel.rating" :stars="5">
 						<template #onicon="{ value: index }">
-							<span class="text-4xl select-none transition-all">{{ emojis[index - 1] }}</span>
+							<span class="text-2xl select-none">{{ emojis[index - 1] }}</span>
 						</template>
 						<template #officon="{ value: index }">
-							<span class="text-4xl select-none transition-all grayscale">{{ emojis[index - 1] }}</span>
+							<span class="text-2xl select-none grayscale">{{ emojis[index - 1] }}</span>
 						</template>
 					</Rating>
 				</div>
